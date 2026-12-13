@@ -2,6 +2,7 @@
 
 **简体中文** | [English](./README.en.md)
 
+[![Build](https://img.shields.io/github/actions/workflow/status/mmingji/SnFontManager/build.yml?branch=main&style=flat-square&label=build)](https://github.com/mmingji/SnFontManager/actions/workflows/build.yml)
 [![Stars](https://img.shields.io/github/stars/mmingji/SnFontManager?style=flat-square&logo=github&label=stars)](https://github.com/mmingji/SnFontManager/stargazers)
 [![Release](https://img.shields.io/github/v/release/mmingji/SnFontManager?style=flat-square&label=release)](https://github.com/mmingji/SnFontManager/releases)
 [![Downloads](https://img.shields.io/github/downloads/mmingji/SnFontManager/total?style=flat-square&label=downloads)](https://github.com/mmingji/SnFontManager/releases)

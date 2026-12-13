@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build single-file portable artifact
+        run: npm run build
+
+      - name: Verify portable build contract
+        run: |
+          node << 'EOF'
+          const fs = require("node:fs");
+          const assert = require("node:assert/strict");
+          for (const rel of ["dist/index.html", "dist/unicode-map.data.js", "dist/codepoint-plan.data.js"]) {
+            assert.equal(fs.existsSync(rel), true, `Missing artifact: ${rel}`);
+            assert.ok(fs.statSync(rel).size > 0, `Empty artifact: ${rel}`);
+          }
+          const html = fs.readFileSync("dist/index.html", "utf8");
+          assert.equal(/<script[^>]+src=/i.test(html), false, "Single-file dist/index.html must not reference external scripts");
+          assert.equal(/<link[^>]+rel=["']stylesheet["']/i.test(html), false, "Single-file dist/index.html must not reference external stylesheets");
+          assert.ok(html.includes("data:image/svg+xml,"), "favicon.svg must be inlined in dist/index.html");
+          for (const redundant of ["dist/favicon.svg", "dist/woff2.wasm"]) {
+            assert.equal(fs.existsSync(redundant), false, `Redundant inlined asset left in dist: ${redundant}`);
+          }
+          console.log("[OK] SnFontManager portable build contract verified.");
+          EOF
